@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>今天吃啥喝啥</title>
+<meta name="theme-color" content="#ff7043" />
+<link rel="manifest" href="data:application/manifest+json,{
+  \"name\":\"今天吃啥喝啥\",\"short_name\":\"吃啥喝啥\",
+  \"start_url\":\"./\",\"display\":\"standalone\",
+  \"background_color\":\"#ffffff\",\"theme_color\":\"#ff7043\"
+}" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif}
+  body{background:#f5f5f5;display:flex;flex-direction:column;height:100vh}
+  header{background:#ff7043;color:#fff;text-align:center;padding:12px 0;font-size:20px;letter-spacing:2px}
+  .tabs{display:flex;border-bottom:1px solid #ddd}
+  .tab{flex:1;text-align:center;padding:12px 0;background:#fff;cursor:pointer;font-weight:600}
+  .tab.active{color:#ff7043;border-bottom:2px solid #ff7043}
+  .list{flex:1;overflow:auto;padding:8px}
+  .item{background:#fff;margin:6px 0;padding:14px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .btn{background:#66bb6a;color:#fff;border:none;padding:16px 0;font-size:18px;width:90%;margin:12px auto;border-radius:30px;display:block;cursor:pointer}
+  .wheel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0);width:280px;height:280px;border-radius:50%;background:conic-gradient(#ff7043 0% 10%,#ffb74d 10% 20%,#66bb6a 20% 30%,#42a5f5 30% 40%,#ab47bc 40% 50%,#ff7043 50% 60%,#ffb74d 60% 70%,#66bb6a 70% 80%,#42a5f5 80% 90%,#ab47bc 90% 100%);transition:transform .3s}
+  .wheel.spin{animation:rotate 3s ease-out forwards}
+  @keyframes rotate{from{transform:translate(-50%,-50%) scale(1) rotate(0deg)}to{transform:translate(-50%,-50%) scale(1) rotate(calc(1440deg + var(--offset)))}}
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
+  .mask.show{display:flex}
+  .result{background:#fff;padding:30px 50px;border-radius:12px;font-size:28px;font-weight:700;text-align:center}
+</style>
+</head>
+<body>
+<header>今天吃啥喝啥</header>
+<div class="tabs">
+  <div class="tab active" data-cat="food">🍽 吃饭</div>
+  <div class="tab" data-cat="drink">🥤 饮品</div>
+</div>
+
+<div class="list" id="list"></div>
+<button class="btn" id="startBtn">开始抽签</button>
+
+<!-- 转盘层 -->
+<div class="mask" id="mask">
+  <div class="wheel" id="wheel"></div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const data = {
+  food: ['麻辣烫','黄焖鸡米饭','兰州拉面','沙县小吃','重庆小面','酸菜鱼','烤肉饭','日式便当','韩式拌饭','汉堡'],
+  drink: ['冰美式','拿铁','杨枝甘露','柠檬水','珍珠奶茶','芝士莓莓','抹茶星冰乐','椰椰拿铁','冰可乐','气泡水']
+};
+let currentCat = 'food';
+const listEl = document.getElementById('list');
+const startBtn = document.getElementById('startBtn');
+const mask = document.getElementById('mask');
+const wheel = document.getElementById('wheel');
+const resultEl = document.getElementById('result');
+
+function render(cat){
+  listEl.innerHTML = data[cat].map(item=>`<div class="item">${item}</div>`).join('');
+}
+render(currentCat);
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelector('.tab.active').classList.remove('active');
+    tab.classList.add('active');
+    currentCat = tab.dataset.cat;
+    render(currentCat);
+  };
+});
+
+startBtn.onclick = ()=>{
+  const arr = data[currentCat];
+  if(!arr.length) return;
+  const idx = Math.floor(Math.random()*arr.length);
+  const offset = (idx/arr.length)*360;
+  wheel.style.setProperty('--offset', `${offset}deg`);
+  mask.classList.add('show');
+  wheel.classList.add('spin');
+  setTimeout(()=>{
+    wheel.style.display='none';
+    resultEl.textContent = arr[idx];
+    setTimeout(()=>mask.classList.remove('show'),1500);
+  },3000);
+};
+
+mask.onclick = ()=>{
+  mask.classList.remove('show');
+  wheel.style.display='block';
+  wheel.classList.remove('spin');
+};
+</script>
+</body>
+</html>
